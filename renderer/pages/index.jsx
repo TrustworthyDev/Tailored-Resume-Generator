@@ -11,15 +11,28 @@ import Build from "../components/Build";
 import ConfirmModal from "../components/ConfirmModal";
 import { applyTheme } from "../components/Appearance";
 
+// `short` is what the collapsed sidebar shows: the first letter, or two where
+// several tabs share one (About, Applications, Accounts).
 const TABS = [
-  { id: "about", label: "About" },
-  { id: "applications", label: "Applications" },
-  { id: "settings", label: "Settings" },
-  { id: "prompts", label: "Prompts" },
-  { id: "account", label: "Accounts" },
-  { id: "generate3", label: "Generate" },
-  { id: "build", label: "Build" },
+  { id: "about", label: "About", short: "Ab" },
+  { id: "applications", label: "Applications", short: "Ap" },
+  { id: "settings", label: "Settings", short: "S" },
+  { id: "prompts", label: "Prompts", short: "P" },
+  { id: "account", label: "Accounts", short: "Ac" },
+  { id: "generate3", label: "Generate", short: "G" },
+  { id: "build", label: "Build", short: "B" },
 ];
+
+// The profile name as it fits the collapsed sidebar: a short name whole
+// ("P1"), otherwise the initials of its words ("Alice Smith" -> "AS") or the
+// first two letters of a single word.
+function profileInitials(name) {
+  const s = String(name || "").trim();
+  if (s.length <= 3) return s.toUpperCase();
+  const words = s.split(/[\s_\-.]+|(?<=[a-z])(?=[A-Z])/).filter(Boolean);
+  const out = words.length > 1 ? words[0][0] + words[1][0] : s.slice(0, 2);
+  return out.toUpperCase();
+}
 
 // Jobs that can run at the same time - extracting, generating, waiting for an
 // answer, or just handed a link by Start. The number of job tabs is not limited:
@@ -303,15 +316,17 @@ export default function Home() {
       >
         {sidebarOpen ? "‹" : "›"}
       </button>
+      {/* Collapsed, the sidebar stays as a narrow rail: the profile's initials
+          and one letter per tab, with the full name on hover. */}
       <aside className="sidebar">
         {profile && (
           <div className="profile-badge" title={`Data profile "${profile}" — its own database, ChatGPT session and settings`}>
-            {profile}
+            {sidebarOpen ? profile : profileInitials(profile)}
           </div>
         )}
         {sharedDb && (
           <div className="profile-badge shared-db-badge" title={`Shared database: ${sharedDb}`}>
-            Shared database
+            {sidebarOpen ? "Shared database" : "DB"}
           </div>
         )}
         <nav>
@@ -320,8 +335,10 @@ export default function Home() {
               key={t.id}
               className={tab === t.id ? "nav active" : "nav"}
               onClick={() => setTab(t.id)}
+              title={sidebarOpen ? undefined : t.label}
+              aria-label={sidebarOpen ? undefined : t.label}
             >
-              {t.label}
+              {sidebarOpen ? t.label : t.short}
               {t.id === "generate3" && runningJobs > 0 && (
                 <span className="nav-badge" title={`${runningJobs} job${runningJobs !== 1 ? "s" : ""} generating`}>
                   {runningJobs}
