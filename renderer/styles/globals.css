@@ -66,12 +66,26 @@ h1, h2, h3 { color: var(--text); }
   background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
   cursor: pointer; font-size: 18px; line-height: 1;
   display: inline-flex; align-items: center; justify-content: center;
-  transition: left 0.16s ease, border-color 0.12s, background 0.12s;
+  transition: border-color 0.12s, background 0.12s;
 }
 .sidebar-toggle:hover { border-color: var(--primary); background: var(--panel); }
-.app.sidebar-collapsed .sidebar { display: none; }
-.app.sidebar-collapsed .sidebar-toggle { left: 12px; }
-.app.sidebar-collapsed .content { padding-left: 58px; }
+/* Collapsed: a narrow rail with the toggle centred on top, the profile's
+   initials, and one letter per tab. */
+.app.sidebar-collapsed .sidebar { width: 80px; padding: 58px 14px 24px; }
+.app.sidebar-collapsed .sidebar-toggle { left: 23px; }
+.app.sidebar-collapsed .profile-badge { padding: 7px 0; font-size: 12px; }
+.app.sidebar-collapsed .sidebar nav { gap: 8px; }
+.app.sidebar-collapsed .nav {
+  position: relative; height: 46px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  text-align: center; white-space: nowrap;
+}
+/* The running-jobs count sits on the button's corner instead of beside it. */
+.app.sidebar-collapsed .nav-badge {
+  position: absolute; top: -5px; right: -5px; margin: 0;
+  min-width: 18px; height: 18px; padding: 0 4px; font-size: 11px;
+  box-shadow: 0 0 0 2px var(--panel);
+}
 .sidebar nav { display: flex; flex-direction: column; gap: 9px; }
 /* Which data profile this window owns — only shown when one is in use, i.e.
    when several copies of the app are meant to run side by side. */
